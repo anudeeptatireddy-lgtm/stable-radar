@@ -4,10 +4,7 @@ import numpy as np
 from radar import config, score, economics, compliance, lang
 from radar.config import ROOT
 
-TOPIC_KW = ["fd", "bond", "sip", "tax", "salary", "hra", "80c", "tds", "emergency fund", "एफडी", "बॉन्ड", "fixed deposit", "पैसा", "பணம்", "fd vs"]
-def topic_fit(captions):
-    n = len(captions) or 1
-    return sum(any(k in c.lower() for k in TOPIC_KW) for c in captions) / n
+from radar.topics import topic_fit
 
 def features(c, w):
     reels = sorted(c["reels"], key=lambda r: r["days_ago"])  # newest first
@@ -44,7 +41,7 @@ def run(creators):
         m = f["m"] if f["m"] is not None else 0.0
         fv = f["fv"]
         m_prime = 0.5 * m + 0.5 * fv if fv is not None else m
-        screen = compliance.screen(f["reels"], creators[h].get("bio", ""))
+        screen = compliance.screen_ai(f["reels"], creators[h].get("bio", ""))
         gate = score.gate_factor(screen["risk"], w["amber_cap"])
         a = authenticity(creators[h])
         k = w["breakout"]

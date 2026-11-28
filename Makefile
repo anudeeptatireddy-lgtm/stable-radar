@@ -6,7 +6,7 @@ test:
 demo:
 	$(PY) -c "from radar.fixtures_demo import write; from radar.pipeline import demo_run; write(); demo_run()"
 	$(PY) -m radar.benchmark > /dev/null
-	$(PY) -m uvicorn api.main:app --port 8000
+	$(PY) -m uvicorn server.main:app --port 8000
 weekly:
 	$(PY) -m radar.weekly $(HANDLES)
 benchmark:

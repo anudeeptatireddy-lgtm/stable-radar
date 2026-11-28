@@ -1,1 +1,1 @@
-{"outputDirectory": "public", "buildCommand": null}
+{"outputDirectory": "public", "functions": {"api/screen.py": {"includeFiles": "{radar,config}/**"}}}

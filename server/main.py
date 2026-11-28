@@ -31,3 +31,9 @@ def outcomes(o: dict = Body(...)):
     c = db.connect()
     c.execute("INSERT INTO outcomes VALUES(?,?,?,?,?,?)", (o["handle"], o.get("signed_on"), o.get("fee_paid"), o.get("funded_investors"), o.get("window_days"), o.get("notes")))
     c.commit(); return {"ok": True}
+
+@app.post("/api/screen")
+def screen(body: dict = Body(...)):
+    from radar.screener import analyze
+    try: return analyze(body.get("captions", []), body.get("views"), body.get("bio", ""))
+    except Exception as e: return JSONResponse({"error": str(e)[:200]}, 400)

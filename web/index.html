@@ -27,7 +27,7 @@ const $=s=>document.querySelector(s);let D,tab='week',sel=null;
 const inr=x=>'₹'+Math.round(x).toLocaleString('en-IN');
 const icon={GREEN:'●',AMBER:'▲',RED:'■'};
 const pill=r=>`<span class="pill ${r}">${icon[r]} ${r[0]+r.slice(1).toLowerCase()}</span>`;
-const tabs=[['week','This week'],['profile','Profile'],['comp','Compliance'],['money','Money'],['how','How it ranks']];
+const tabs=[['week','This week'],['profile','Profile'],['comp','Compliance'],['money','Money'],['try','Try it'],['how','How it ranks']];
 function nav(){$('#nav').innerHTML=tabs.map(([k,l])=>`<button aria-current="${tab==k}" onclick="tab='${k}';render()">${l}</button>`).join('')}
 function spark(v,d){const n=v.length,W=300,H=60,mx=Math.max(...v),pts=v.map((y,i)=>[W-(d[i]/Math.max(...d))*W,H-(y/mx)*H]);
  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Reel views over time"><polyline fill="none" stroke="#1F8A62" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/></svg>`}
@@ -54,11 +54,20 @@ function calc(){const g=i=>+$('#'+i).value,B=g('B'),s=g('s')/100,k=g('k');
  for(const i of ['B','s','k','h','c','p','x'])$('#v'+i).textContent=g(i).toLocaleString('en-IN');
  $('#o1').textContent=inr(12*B*s*(1-1/k));$('#o2').textContent=inr(g('h')*52*g('c')*.8);$('#o3').textContent=inr(g('p')/100*g('x'));
  $('#sens').innerHTML=[1.25,1.5,2,3].map(x=>`<tr><td>${x}</td><td>${inr(12*B*s*(1-1/x))}</td></tr>`).join('')}
+function tryit(){return `<div class="card"><h2>Screen a creator</h2><p class="small">Paste up to 20 captions (one per line) and, optionally, recent reel view counts. Nothing is stored. Screens only; not a legal determination.</p>
+ <label for="caps">Captions</label><textarea id="caps" rows="8" style="width:100%;font:14px Inter;padding:8px" placeholder="FD vs bond: how accrued interest works&#10;Buy XYZ target 450 stoploss 410"></textarea>
+ <label for="vws">Reel views (comma separated, optional)</label><input id="vws" style="width:100%;min-height:44px;padding:8px" placeholder="12000, 15400, 9800">
+ <p><button onclick="runTry()" style="min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--g9);color:#fff;font:500 14px Inter;cursor:pointer">Analyse</button></p><div id="tout" aria-live="polite"></div></div>`}
+async function runTry(){const o=$('#tout');o.textContent='Analysing…';
+ try{const r=await fetch('/api/screen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({captions:$('#caps').value.split('\n'),views:$('#vws').value.split(',').map(x=>x.trim()).filter(Boolean).map(Number).filter(x=>!isNaN(x))})});
+ const d=await r.json();if(d.error){o.textContent=d.error;return}
+ o.innerHTML=`<h3>${pill(d.risk)} ${esc(d.verdict)}</h3><p class="small">Language ${esc(d.language)} (${esc(d.script)}) · topic fit ${d.topic_fit} · AI second pass: ${d.ai_pass?'on':'off (rules only)'} · SEBI no. in bio: ${esc(d.registered_number||'none')}</p>`+ev({evidence:d.evidence})
+ +(d.economics?`<p>Est. fee ${inr(d.economics.fee_est)} · break-even ${Math.round(d.economics.v_breakeven).toLocaleString('en-IN')} views · p_breakeven ${d.economics.p_breakeven.toFixed(2)} · expected CPFI ${inr(d.economics.cpfi_expected)} <span class="small">(assumed funnel rates)</span></p>`:'')}catch(e){o.textContent='Request failed.'}}
 async function how(){const b=await (await fetch('/api/benchmark')).json();const w=D.economics;
  return `<div class="card"><h2>How it ranks</h2><p>Breakout = 100 × (0.30·momentum + 0.20·reach-ratio pct + 0.15·engagement pct + 0.15·topic fit + 0.10·graph + 0.10·consistency) × authenticity × compliance gate. Percentiles are within follower buckets. No LLM ever produces a score. RED = 0, AMBER capped at 0.8.</p>
  <p class="small">Data: ${esc(D.label)} · week ${esc(D.week)} · ${D.n_candidates} candidates · ${D.unreachable} unreachable. Follower velocity unavailable until 3 weekly snapshots; momentum carries its weight.</p></div><div class="card"><pre>${esc(b.md)}</pre></div>`}
 async function render(){nav();const v=$('#view');
- v.innerHTML=tab=='week'?week():tab=='profile'?profile():tab=='comp'?comp():tab=='money'?money():await how();if(tab=='money')calc()}
+ v.innerHTML=tab=='try'?tryit():tab=='week'?week():tab=='profile'?profile():tab=='comp'?comp():tab=='money'?money():await how();if(tab=='money')calc()}
 fetch('/api/week').then(r=>r.json()).then(d=>{if(d.error){$('#view').innerHTML='<div class="card">'+esc(d.error)+'</div>';return}D=d;
  if(d.label=='DEMO')$('#banner').innerHTML='<div class="banner">DEMO data: synthetic creators, not real. Run `make weekly` on real handles for a real shortlist.</div>';render()})
 </script></body></html>
