@@ -10,6 +10,11 @@ def _verbatim(quote, captions):
     q = " ".join(str(quote).split()).lower()
     return bool(q) and len(q.split()) <= 15 and any(q in " ".join(c["caption"].split()).lower() for c in captions)
 
+CATS = {"tip", "returns_claim", "tips_group", "affiliate", "paid_course", "pnl_proof", "risk"}
+def _cat(c):
+    c = str(c or "risk").lower().strip()
+    return c if c in CATS else "risk"
+
 def classify_creator(captions, bio=""):
     """-> {languages[], topics{money_basics,fixed_income,tax_salary}, depth, style[], themes[], evidence[]} or None."""
     out = base.call_json('Classify this creator. Schema: {"languages":[str],"topics":{"money_basics":0..1,"fixed_income":0..1,"tax_salary":0..1},'
@@ -29,6 +34,6 @@ def screen_compliance(captions, bio=""):
     by = {c["post_id"]: c for c in captions}; ev = []
     for f in out.get("findings", []):
         if f.get("post_id") in by and f.get("level") in ("RED", "AMBER") and _verbatim(f.get("quote"), captions):
-            ev.append(dict(post_url=by[f["post_id"]]["url"], snippet=" ".join(f["quote"].split()), rule_id="LLM_" + str(f.get("category", "risk"))[:24], level=f["level"]))
+            ev.append(dict(post_url=by[f["post_id"]]["url"], snippet=" ".join(f["quote"].split()), rule_id="LLM_" + _cat(f.get("category")), level=f["level"]))
     risk = "RED" if any(e["level"] == "RED" for e in ev) else "AMBER" if ev else "GREEN"
     return dict(risk=risk, evidence=ev)
