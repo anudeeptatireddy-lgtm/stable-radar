@@ -21,6 +21,8 @@ label{display:block;margin:8px 0 2px;font-weight:500}input[type=range]{width:100
 <h1>Stable Radar</h1><div id="banner"></div>
 <nav id="nav"></nav><div id="view"></div></main>
 <script>
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=u=>/^https?:\/\//.test(u)?esc(u):'#';
 const $=s=>document.querySelector(s);let D,tab='week',sel=null;
 const inr=x=>'₹'+Math.round(x).toLocaleString('en-IN');
 const icon={GREEN:'●',AMBER:'▲',RED:'■'};
@@ -32,16 +34,16 @@ function spark(v,d){const n=v.length,W=300,H=60,mx=Math.max(...v),pts=v.map((y,i
 function week(){const s=D.shortlist,med=s.map(r=>r.fee_est).sort((a,b)=>a-b)[s.length>>1],ok=s.filter(r=>r.p_breakeven>=.6).length;
  return `<div class="card kpis"><div class="kpi"><b>${s.length}</b><span>creators · ${D.regional_pct}% regional</span></div><div class="kpi"><b>${ok}</b><span>with p_breakeven ≥ 0.6</span></div><div class="kpi"><b>${inr(med)}</b><span>median est. fee / reel</span></div><div class="kpi"><b>${D.do_not_partner.length}</b><span>RED excluded</span></div></div>
  <div class="card tw"><table><tr><th>#</th><th>Creator</th><th>Followers</th><th>Score</th><th>Label</th><th>Lang</th><th>p_be</th><th>Fee</th><th>Risk</th></tr>
- ${s.map((r,i)=>`<tr class="row" tabindex="0" onclick="sel=${i};tab='profile';render()"><td>${r.rank}</td><td>@${r.handle}</td><td>${r.followers.toLocaleString('en-IN')}</td><td><b>${r.score.toFixed(0)}</b></td><td>${r.label}</td><td>${r.language}</td><td>${r.p_breakeven.toFixed(2)}</td><td>${inr(r.fee_est)}</td><td>${pill(r.risk)}</td></tr>`).join('')}</table></div>`}
+ ${s.map((r,i)=>`<tr class="row" tabindex="0" onclick="sel=${i};tab='profile';render()"><td>${r.rank}</td><td>@${esc(r.handle)}</td><td>${r.followers.toLocaleString('en-IN')}</td><td><b>${r.score.toFixed(0)}</b></td><td>${esc(r.label)}</td><td>${esc(r.language)}</td><td>${r.p_breakeven.toFixed(2)}</td><td>${inr(r.fee_est)}</td><td>${pill(r.risk)}</td></tr>`).join('')}</table></div>`}
 function profile(){if(sel==null)return '<div class="card">Pick a creator from This week.</div>';const r=D.shortlist[sel];
- return `<div class="card"><h2>@${r.handle} <small class="small">${r.bucket} · ${r.language} (${r.script})</small></h2><p>${r.why}</p>${pill(r.risk)}
+ return `<div class="card"><h2>@${esc(r.handle)} <small class="small">${esc(r.bucket)} · ${esc(r.language)} (${esc(r.script)})</small></h2><p>${esc(r.why)}</p>${pill(r.risk)}
  <h3>Reel views (newest right)</h3>${spark(r.views,r.days.map(d=>d))}</div>
  <div class="two"><div class="card"><h3>Rupee meter</h3><p>Est. fee ${inr(r.fee_est)} · break-even ${Math.round(r.v_breakeven).toLocaleString('en-IN')} views · expected CPFI ${inr(r.cpfi_expected)}</p>
  <div class="gauge"><i style="width:${r.p_breakeven*100}%"></i></div><p class="small">p_breakeven ${r.p_breakeven.toFixed(2)} = share of this creator's own reels ≥ break-even views (Laplace-smoothed)</p></div>
- <div class="card"><h3>Signals</h3><table>${[['Reach ratio',r.rr.toFixed(2)+'x'],['Reach pct in bucket',r.rr_pct.toFixed(2)],['Momentum',r.m.toFixed(2)],['Monthly growth',r.growth?r.growth.toFixed(2)+'x':'n/a'],['Engagement pct',r.eq_pct.toFixed(2)],['Topic fit',r.t.toFixed(2)],['Graph',r.graph.toFixed(2)],['Consistency',r.consistency.toFixed(2)],['Authenticity',r.auth]].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table></div></div>
+ <div class="card"><h3>Signals</h3><table>${[['Reach ratio',r.rr.toFixed(2)+'x'],['Reach pct in bucket',r.rr_pct.toFixed(2)],['Momentum',r.m.toFixed(2)],['Monthly growth',r.growth?r.growth.toFixed(2)+'x':'n/a'],['Engagement pct',r.eq_pct.toFixed(2)],['Topic fit',r.t.toFixed(2)],['Graph',r.graph.toFixed(2)],['Consistency',r.consistency.toFixed(2)],['Authenticity',esc(r.auth)]].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table></div></div>
  ${ev(r)}`}
-const ev=r=>r.evidence.length?`<div class="card"><h3>Evidence</h3>${r.evidence.map(e=>`<p>${e.rule_id}: “${e.snippet}” <a href="${e.post_url}">post</a></p>`).join('')}</div>`:'';
-function comp(){const L=(t,a)=>`<div class="card"><h3>${t} (${a.length})</h3>${a.length?a.map(r=>`<div><b>@${r.handle}</b> ${pill(r.risk)}${ev(r)}</div>`).join(''):'<p class="small">None this run.</p>'}</div>`;
+const ev=r=>r.evidence.length?`<div class="card"><h3>Evidence</h3>${r.evidence.map(e=>`<p>${esc(e.rule_id)}: “${esc(e.snippet)}” <a href="${url(e.post_url)}" rel="noopener noreferrer">post</a></p>`).join('')}</div>`:'';
+function comp(){const L=(t,a)=>`<div class="card"><h3>${t} (${a.length})</h3>${a.length?a.map(r=>`<div><b>@${esc(r.handle)}</b> ${pill(r.risk)}${ev(r)}</div>`).join(''):'<p class="small">None this run.</p>'}</div>`;
  return L('Do-not-partner (RED)',D.do_not_partner)+L('Review queue (AMBER)',D.review_queue)+'<p class="small">This tool screens; it does not give legal determinations. Counsel confirms.</p>'}
 function money(){const e=D.economics.portfolio;return `<div class="card"><span class="pill AMBER">ILLUSTRATIVE</span><h2>ROI panel</h2>
  ${[['B','Monthly creator budget ₹',0,10000000,100000,e.monthly_budget_inr],['s','Share moved (%)',0,100,5,e.share_moved*100],['k','Efficiency multiple k',1.1,4,.05,e.k],['h','Scouting hours / week',0,40,1,e.scouting_hours_per_week],['c','Hourly cost ₹',0,5000,100,e.hourly_cost_inr],['p','Incident prob / year (%)',0,50,1,e.incident_prob_per_year*100],['x','Incident cost ₹',0,500000000,1000000,e.incident_cost_inr]].map(([id,l,mn,mx,st,v])=>`<label>${l} <b id="v${id}"></b></label><input type="range" id="${id}" min="${mn}" max="${mx}" step="${st}" value="${v}" oninput="calc()">`).join('')}
@@ -54,9 +56,9 @@ function calc(){const g=i=>+$('#'+i).value,B=g('B'),s=g('s')/100,k=g('k');
  $('#sens').innerHTML=[1.25,1.5,2,3].map(x=>`<tr><td>${x}</td><td>${inr(12*B*s*(1-1/x))}</td></tr>`).join('')}
 async function how(){const b=await (await fetch('/api/benchmark')).json();const w=D.economics;
  return `<div class="card"><h2>How it ranks</h2><p>Breakout = 100 × (0.30·momentum + 0.20·reach-ratio pct + 0.15·engagement pct + 0.15·topic fit + 0.10·graph + 0.10·consistency) × authenticity × compliance gate. Percentiles are within follower buckets. No LLM ever produces a score. RED = 0, AMBER capped at 0.8.</p>
- <p class="small">Data: ${D.label} · week ${D.week} · ${D.n_candidates} candidates · ${D.unreachable} unreachable. Follower velocity unavailable until 3 weekly snapshots; momentum carries its weight.</p></div><div class="card"><pre>${b.md}</pre></div>`}
+ <p class="small">Data: ${esc(D.label)} · week ${esc(D.week)} · ${D.n_candidates} candidates · ${D.unreachable} unreachable. Follower velocity unavailable until 3 weekly snapshots; momentum carries its weight.</p></div><div class="card"><pre>${esc(b.md)}</pre></div>`}
 async function render(){nav();const v=$('#view');
  v.innerHTML=tab=='week'?week():tab=='profile'?profile():tab=='comp'?comp():tab=='money'?money():await how();if(tab=='money')calc()}
-fetch('/api/week').then(r=>r.json()).then(d=>{if(d.error){$('#view').innerHTML='<div class="card">'+d.error+'</div>';return}D=d;
+fetch('/api/week').then(r=>r.json()).then(d=>{if(d.error){$('#view').innerHTML='<div class="card">'+esc(d.error)+'</div>';return}D=d;
  if(d.label=='DEMO')$('#banner').innerHTML='<div class="banner">DEMO data: synthetic creators, not real. Run `make weekly` on real handles for a real shortlist.</div>';render()})
 </script></body></html>
