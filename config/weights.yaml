@@ -1,0 +1,7 @@
+breakout: {m: 0.30, rr: 0.20, eq: 0.15, t: 0.15, g: 0.10, c: 0.10}
+momentum: {g_lo: 0.9, g_hi: 1.6, min_reels: 8, winsor_pct: 90}
+fv_full_growth_4w: 0.15
+amber_cap: 0.8
+regional_quota: 0.30
+shortlist_size: 25
+buckets: [[5000, 10000], [10000, 15000], [15000, 25001]]

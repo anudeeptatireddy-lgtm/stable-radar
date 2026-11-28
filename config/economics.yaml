@@ -1,0 +1,5 @@
+# All values are [ASSUMPTION] until replaced with Stable Money actuals.
+fee_model: {cpm_inr: 250, min_fee_inr: 3000, max_fee_inr: 40000}
+funnel: {view_to_click: 0.004, click_to_install: 0.30, install_to_kyc: 0.40, kyc_to_funded: 0.50}
+revenue: {avg_first_deposit_inr: 150000, take_rate_first_year: 0.0075, repeat_multiplier: 1.4}
+portfolio: {monthly_budget_inr: 2500000, share_moved: 0.30, k: 1.5, scouting_hours_per_week: 10, hourly_cost_inr: 800, incident_prob_per_year: 0.05, incident_cost_inr: 20000000}

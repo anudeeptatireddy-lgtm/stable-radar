@@ -1,0 +1,7 @@
+.venv/
+.cache/
+radar.db
+__pycache__/
+.pytest_cache/
+reports/week.json
+.vercel/

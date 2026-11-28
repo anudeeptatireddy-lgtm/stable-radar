@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stable Radar</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#0B3B2E;--g7:#14664C;--g5:#1F8A62;--mint:#E6F4EC;--ink:#14201B;--ink60:#55655D;--sand:#F7F8F5;--card:#fff;--line:#E3E8E4;--amber:#B7791F;--amberbg:#FFF4DB;--red:#B3261E;--redbg:#FCE8E6;--r:16px;--sh:0 1px 2px rgba(11,59,46,.06),0 8px 24px rgba(11,59,46,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--sand);color:var(--ink);font:400 14px/1.5 Inter,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:'Plus Jakarta Sans',sans-serif;margin:0}main{max-width:1100px;margin:0 auto;padding:16px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin:12px 0}nav button{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:12px;font:500 14px Inter;cursor:pointer;color:var(--ink)}
+nav button[aria-current=true]{background:var(--g9);color:#fff;border-color:var(--g9)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:12px}
+.banner{background:var(--amberbg);color:#5c3d0a;border:1px solid var(--amber);border-radius:12px;padding:10px 14px;margin:8px 0;font-weight:500}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--ink60);font-weight:500;font-size:12px}
+tr.row{cursor:pointer}tr.row:hover{background:var(--mint)}.tw{overflow-x:auto}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:500;font-size:12px}
+.GREEN{background:var(--mint);color:var(--g7)}.AMBER{background:var(--amberbg);color:var(--amber)}.RED{background:var(--redbg);color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.kpi b{display:block;font:700 28px 'Plus Jakarta Sans'}.kpi span{color:var(--ink60);font-size:12px}
+.gauge{height:10px;background:var(--line);border-radius:9px;position:relative}.gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--g5);border-radius:9px}
+label{display:block;margin:8px 0 2px;font-weight:500}input[type=range]{width:100%}.small{color:var(--ink60);font-size:12px}pre{white-space:pre-wrap}
+.hide{display:none}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+</style></head><body><main>
+<h1>Stable Radar</h1><div id="banner"></div>
+<nav id="nav"></nav><div id="view"></div></main>
+<script>
+const $=s=>document.querySelector(s);let D,tab='week',sel=null;
+const inr=x=>'₹'+Math.round(x).toLocaleString('en-IN');
+const icon={GREEN:'●',AMBER:'▲',RED:'■'};
+const pill=r=>`<span class="pill ${r}">${icon[r]} ${r[0]+r.slice(1).toLowerCase()}</span>`;
+const tabs=[['week','This week'],['profile','Profile'],['comp','Compliance'],['money','Money'],['how','How it ranks']];
+function nav(){$('#nav').innerHTML=tabs.map(([k,l])=>`<button aria-current="${tab==k}" onclick="tab='${k}';render()">${l}</button>`).join('')}
+function spark(v,d){const n=v.length,W=300,H=60,mx=Math.max(...v),pts=v.map((y,i)=>[W-(d[i]/Math.max(...d))*W,H-(y/mx)*H]);
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Reel views over time"><polyline fill="none" stroke="#1F8A62" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/></svg>`}
+function week(){const s=D.shortlist,med=s.map(r=>r.fee_est).sort((a,b)=>a-b)[s.length>>1],ok=s.filter(r=>r.p_breakeven>=.6).length;
+ return `<div class="card kpis"><div class="kpi"><b>${s.length}</b><span>creators · ${D.regional_pct}% regional</span></div><div class="kpi"><b>${ok}</b><span>with p_breakeven ≥ 0.6</span></div><div class="kpi"><b>${inr(med)}</b><span>median est. fee / reel</span></div><div class="kpi"><b>${D.do_not_partner.length}</b><span>RED excluded</span></div></div>
+ <div class="card tw"><table><tr><th>#</th><th>Creator</th><th>Followers</th><th>Score</th><th>Label</th><th>Lang</th><th>p_be</th><th>Fee</th><th>Risk</th></tr>
+ ${s.map((r,i)=>`<tr class="row" tabindex="0" onclick="sel=${i};tab='profile';render()"><td>${r.rank}</td><td>@${r.handle}</td><td>${r.followers.toLocaleString('en-IN')}</td><td><b>${r.score.toFixed(0)}</b></td><td>${r.label}</td><td>${r.language}</td><td>${r.p_breakeven.toFixed(2)}</td><td>${inr(r.fee_est)}</td><td>${pill(r.risk)}</td></tr>`).join('')}</table></div>`}
+function profile(){if(sel==null)return '<div class="card">Pick a creator from This week.</div>';const r=D.shortlist[sel];
+ return `<div class="card"><h2>@${r.handle} <small class="small">${r.bucket} · ${r.language} (${r.script})</small></h2><p>${r.why}</p>${pill(r.risk)}
+ <h3>Reel views (newest right)</h3>${spark(r.views,r.days.map(d=>d))}</div>
+ <div class="two"><div class="card"><h3>Rupee meter</h3><p>Est. fee ${inr(r.fee_est)} · break-even ${Math.round(r.v_breakeven).toLocaleString('en-IN')} views · expected CPFI ${inr(r.cpfi_expected)}</p>
+ <div class="gauge"><i style="width:${r.p_breakeven*100}%"></i></div><p class="small">p_breakeven ${r.p_breakeven.toFixed(2)} = share of this creator's own reels ≥ break-even views (Laplace-smoothed)</p></div>
+ <div class="card"><h3>Signals</h3><table>${[['Reach ratio',r.rr.toFixed(2)+'x'],['Reach pct in bucket',r.rr_pct.toFixed(2)],['Momentum',r.m.toFixed(2)],['Monthly growth',r.growth?r.growth.toFixed(2)+'x':'n/a'],['Engagement pct',r.eq_pct.toFixed(2)],['Topic fit',r.t.toFixed(2)],['Graph',r.graph.toFixed(2)],['Consistency',r.consistency.toFixed(2)],['Authenticity',r.auth]].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table></div></div>
+ ${ev(r)}`}
+const ev=r=>r.evidence.length?`<div class="card"><h3>Evidence</h3>${r.evidence.map(e=>`<p>${e.rule_id}: “${e.snippet}” <a href="${e.post_url}">post</a></p>`).join('')}</div>`:'';
+function comp(){const L=(t,a)=>`<div class="card"><h3>${t} (${a.length})</h3>${a.length?a.map(r=>`<div><b>@${r.handle}</b> ${pill(r.risk)}${ev(r)}</div>`).join(''):'<p class="small">None this run.</p>'}</div>`;
+ return L('Do-not-partner (RED)',D.do_not_partner)+L('Review queue (AMBER)',D.review_queue)+'<p class="small">This tool screens; it does not give legal determinations. Counsel confirms.</p>'}
+function money(){const e=D.economics.portfolio;return `<div class="card"><span class="pill AMBER">ILLUSTRATIVE</span><h2>ROI panel</h2>
+ ${[['B','Monthly creator budget ₹',0,10000000,100000,e.monthly_budget_inr],['s','Share moved (%)',0,100,5,e.share_moved*100],['k','Efficiency multiple k',1.1,4,.05,e.k],['h','Scouting hours / week',0,40,1,e.scouting_hours_per_week],['c','Hourly cost ₹',0,5000,100,e.hourly_cost_inr],['p','Incident prob / year (%)',0,50,1,e.incident_prob_per_year*100],['x','Incident cost ₹',0,500000000,1000000,e.incident_cost_inr]].map(([id,l,mn,mx,st,v])=>`<label>${l} <b id="v${id}"></b></label><input type="range" id="${id}" min="${mn}" max="${mx}" step="${st}" value="${v}" oninput="calc()">`).join('')}
+ <div class="kpis" style="margin-top:12px"><div class="kpi"><b id="o1"></b><span>annual saving = 12·B·s·(1−1/k)</span></div><div class="kpi"><b id="o2"></b><span>scouting hours value</span></div><div class="kpi"><b id="o3"></b><span>risk avoided (scenario, not forecast)</span></div></div>
+ <table style="margin-top:12px"><tr><th>k</th><th>Annual saving</th></tr><tbody id="sens"></tbody></table>
+ <p class="small">Defaults are [ASSUMPTION]s in config/economics.yaml. 1% of FY25 ad spend (₹25.33 cr, Entrackr) ≈ ₹25 lakh.</p></div>`}
+function calc(){const g=i=>+$('#'+i).value,B=g('B'),s=g('s')/100,k=g('k');
+ for(const i of ['B','s','k','h','c','p','x'])$('#v'+i).textContent=g(i).toLocaleString('en-IN');
+ $('#o1').textContent=inr(12*B*s*(1-1/k));$('#o2').textContent=inr(g('h')*52*g('c')*.8);$('#o3').textContent=inr(g('p')/100*g('x'));
+ $('#sens').innerHTML=[1.25,1.5,2,3].map(x=>`<tr><td>${x}</td><td>${inr(12*B*s*(1-1/x))}</td></tr>`).join('')}
+async function how(){const b=await (await fetch('data/benchmark.json')).json();const w=D.economics;
+ return `<div class="card"><h2>How it ranks</h2><p>Breakout = 100 × (0.30·momentum + 0.20·reach-ratio pct + 0.15·engagement pct + 0.15·topic fit + 0.10·graph + 0.10·consistency) × authenticity × compliance gate. Percentiles are within follower buckets. No LLM ever produces a score. RED = 0, AMBER capped at 0.8.</p>
+ <p class="small">Data: ${D.label} · week ${D.week} · ${D.n_candidates} candidates · ${D.unreachable} unreachable. Follower velocity unavailable until 3 weekly snapshots; momentum carries its weight.</p></div><div class="card"><pre>${b.md}</pre></div>`}
+async function render(){nav();const v=$('#view');
+ v.innerHTML=tab=='week'?week():tab=='profile'?profile():tab=='comp'?comp():tab=='money'?money():await how();if(tab=='money')calc()}
+fetch('data/week.json').then(r=>r.json()).then(d=>{if(d.error){$('#view').innerHTML='<div class="card">'+d.error+'</div>';return}D=d;
+ if(d.label=='DEMO')$('#banner').innerHTML='<div class="banner">DEMO data: synthetic creators, not real. Run `make weekly` on real handles for a real shortlist.</div>';render()})
+</script></body></html>

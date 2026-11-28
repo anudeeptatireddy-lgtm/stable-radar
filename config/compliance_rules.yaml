@@ -1,0 +1,17 @@
+# rule_id: {level, category, pattern (regex, case-insens)}
+rules:
+  - {id: R_TIP_CALL, level: RED, category: securities_advice, pattern: '\b(buy|sell|accumulate|book profit)\b.{0,30}\b(target|tgt|stop ?loss|sl)\b'}
+  - {id: R_TARGET, level: RED, category: securities_advice, pattern: '\b(target|tgt)\s*(of|:)?\s*(rs\.?|₹)?\s*\d{2,6}\b'}
+  - {id: R_STOPLOSS, level: RED, category: securities_advice, pattern: '\bstop ?loss\b'}
+  - {id: R_GUARANTEE, level: RED, category: return_claim, pattern: '\bguarantee[d]?\b.{0,25}\d+\s*%'}
+  - {id: R_DOUBLE, level: RED, category: return_claim, pattern: '\b(double|2x|10x)\s+(your\s+)?(money|paisa)|\bmultibagger\b|paise\s+double'}
+  - {id: R_INTRADAY, level: RED, category: securities_advice, pattern: '\b(intraday|banknifty|nifty)\b.{0,25}\b(tip|call|calls|levels?)\b'}
+  - {id: R_TIPS_GROUP, level: RED, category: paid_tips, pattern: '(paid|premium|vip)\s+(telegram|whatsapp)|join\s+(my\s+)?(telegram|whatsapp)\s+(for\s+)?(tips|calls)'}
+  - {id: R_COURSE, level: RED, category: paid_course, pattern: 'course.{0,40}(earn|income|profit).{0,20}(trading|options)'}
+  - {id: R_PNL, level: RED, category: pnl_proof, pattern: '\bp\s?&\s?l\b.{0,15}(screenshot|proof)|profit proof'}
+  - {id: A_AFFILIATE, level: AMBER, category: broker_affiliate, pattern: '(referral|refer)\s*(code|link).{0,30}(demat|broker|zerodha|upstox|groww|angel)|open (a )?demat.{0,40}(link|bio)'}
+  - {id: A_NAMED_VIEW, level: AMBER, category: named_security_view, pattern: '\b(bullish|bearish|undervalued)\b.{0,30}\b[A-Z]{3,}\b'}
+  - {id: A_RETURNS_CMP, level: AMBER, category: return_comparison, pattern: '\b(returns?|return)\b.{0,30}\b\d+(\.\d+)?\s*%.{0,30}\b(vs|versus)\b'}
+risky_domains: [t.me, wa.me, chat.whatsapp.com]
+disclaimer_pattern: 'not (a )?(sebi|investment).{0,20}(advice|advis)|educational purposes only|mutual fund investments are subject'
+registration_pattern: '\bIN[HA]\d{9}\b'
