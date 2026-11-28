@@ -9,8 +9,9 @@ class handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_POST(self):
         try:
-            n = min(int(self.headers.get("Content-Length", 0)), 50000)
+            n = int(self.headers.get("Content-Length", 0))
+            if n < 0 or n > 50000: return self._send(413, {"error": "body must be 0-50000 bytes"})
             body = json.loads(self.rfile.read(n) or b"{}")
-            self._send(200, analyze(body.get("captions", []), body.get("views"), body.get("bio", "")))
+            self._send(200, analyze(body.get("captions", []), body.get("views"), body.get("bio", ""), use_ai=False))  # anonymous public endpoint: never spends LLM budget
         except Exception as e:
             self._send(400, {"error": str(e)[:200]})

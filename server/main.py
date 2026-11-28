@@ -35,5 +35,5 @@ def outcomes(o: dict = Body(...)):
 @app.post("/api/screen")
 def screen(body: dict = Body(...)):
     from radar.screener import analyze
-    try: return analyze(body.get("captions", []), body.get("views"), body.get("bio", ""))
+    try: return analyze(body.get("captions", []), body.get("views"), body.get("bio", ""), use_ai=False)
     except Exception as e: return JSONResponse({"error": str(e)[:200]}, 400)

@@ -35,11 +35,11 @@ def screen(posts, bio="", link_domains=()):
     return dict(risk=level if evidence else "GREEN", categories=sorted(cats), evidence=evidence,
                 registered_number=reg.group(0) if reg else None, disclaimer_present=disc)
 
-def screen_ai(posts, bio="", link_domains=()):
+def screen_ai(posts, bio="", link_domains=(), use_ai=True):
     """Regex pass + optional LLM second pass. Takes the stricter level; every flag keeps verified evidence."""
     r = screen(posts, bio, link_domains)
     from radar.llm import base, tasks
-    if not base.enabled(): r["ai"] = False; return r
+    if not use_ai or not base.enabled(): r["ai"] = False; return r
     caps = [dict(post_id=p.get("post_id") or p.get("id") or str(i), url=p["url"], caption=p.get("caption") or "") for i, p in enumerate(posts)]
     a = tasks.screen_compliance(caps, bio)
     r["ai"] = a is not None
